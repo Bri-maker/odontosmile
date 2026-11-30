@@ -3,149 +3,476 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OdontoSmile PASCO | Tu sonrisa, nuestra pasión</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <title>OdontoSmile PASCO | Clínica Dental y Citas</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Barra superior -->
   <div class="topbar">
-    <div class="container">
-      <span>📍 Cerro de Pasco, Perú</span>
-      <span>✦ Cuidamos tu sonrisa con tecnología y confianza</span>
+    <div class="container topbar-inner">
+      <div class="topbar-info">
+        <span>📍 Cerro de Pasco: Frente a la Plaza Daniel Alcides Carrión</span>
+        <span>•</span>
+        <span>🕒 Lun - Sáb: 8:00 AM - 8:00 PM</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-abierto">● Abierto Ahora</span>
+        <a href="tel:+51934033216">+51 934 033 216</a>
+      </div>
     </div>
   </div>
 
-  <header class="header">
-    <div class="container header__inner">
-      <a href="./index.html" class="brand">
-        OdontoSmile
-        <small>PASCO · CLÍNICA DENTAL</small>
+  <!-- Navegación principal -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#inicio" class="brand">
+        <span class="brand-icon">🦷</span>
+        <span class="brand-text">
+          <strong>OdontoSmile</strong>
+          <small>CLÍNICA DENTAL · PASCO</small>
+        </span>
       </a>
 
-      <nav class="nav">
-        <a href="./index.html" class="active">Inicio</a>
-        <a href="./tratamientos.html">Tratamientos</a>
-        <a href="./especialidades.html">Especialidades</a>
-        <a href="./nosotros.html">Nosotros</a>
-        <a href="./contacto.html">Contacto</a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#especialidades">Especialidades</a>
+        <a href="#tratamientos">Tratamientos &amp; Costos</a>
+        <a href="#garantia">¿Por qué elegirnos?</a>
+        <a href="#ubicacion">Ubicación</a>
+        <a href="#portal-citas">Mis Citas / Admin</a>
       </nav>
 
-      <div class="header__actions">
-        <a href="./dashboard.html#agendar" class="btn btn--primary">Agendar cita ↗</a>
-        <a href="./dashboard.html" class="btn btn--outline">Dashboard / Mi cuenta</a>
-      </div>
+      <a href="#reservar" class="btn-primary btn-sm">Reservar Cita</a>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="container hero__grid">
-        <div>
-          <span class="badge">Tu salud dental es nuestra prioridad</span>
-          <h1>Una sonrisa sana, una vida feliz.</h1>
-          <p>
-            En OdontoSmile combinamos atención personalizada, profesionales especializados
-            y tecnología odontológica para cuidar la sonrisa que te hace único.
-          </p>
-          <div class="hero__cta">
-            <a href="./dashboard.html#agendar" class="btn btn--primary">Agendar mi cita →</a>
-            <a href="./tratamientos.html" class="btn btn--outline">Explorar tratamientos</a>
-          </div>
-          <ul class="checks">
-            <li>✓ Atención personalizada</li>
-            <li>✓ Tecnología dental</li>
-            <li>✓ Cuidado integral</li>
-          </ul>
-        </div>
-
-        <div class="hero__media">
-          <img
-            src="./hero-dentist.webp"
-            alt="Atención odontológica profesional en OdontoSmile PASCO"
-            class="hero__img"
-          />
-        </div>
-      </div>
-    </section>
-
-    <section class="strip">
-      <div class="container strip__grid">
-        <div class="strip__item">
-          <strong>✚ Cuidado integral</strong>
-          <span>Atención para cada sonrisa</span>
-        </div>
-        <div class="strip__item">
-          <strong>✧ Tecnología moderna</strong>
-          <span>Innovación en odontología</span>
-        </div>
-        <div class="strip__item">
-          <strong>♡ Atención cercana</strong>
-          <span>Tu tranquilidad nos importa</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="section__head">
-          <span class="badge">Nuestros servicios</span>
-          <h2>Todo lo que tu sonrisa necesita</h2>
-          <p>
-            Descubre nuestras opciones de atención odontológica y encuentra el cuidado que necesitas.
-          </p>
-        </div>
-
-        <div id="servicios-grid" class="cards-grid"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer__grid">
-      <div>
-        <div class="brand" style="margin-bottom: 10px;">
-          OdontoSmile
-          <small>PASCO · CLÍNICA DENTAL</small>
-        </div>
-        <p style="color: var(--muted);">
-          Cuidamos tu salud bucal con atención cercana, confianza y compromiso con tu sonrisa.
+  <!-- Hero -->
+  <section id="inicio" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="pill-tag">✦ Excelencia Odontológica en Pasco</span>
+        <h1>La sonrisa que sueñas, con la <span>tecnología</span> que mereces.</h1>
+        <p>
+          Especialistas de alto nivel, diagnósticos 3D y tratamientos sin dolor. Separa tu
+          consulta en línea y paga de forma segura mediante Yape, Plin o Tarjeta.
         </p>
+        <div class="hero-buttons">
+          <a href="#reservar" class="btn-primary">Agendar &amp; Pagar Cita →</a>
+          <a
+            href="https://wa.me/51934033216?text=Hola%20OdontoSmile%20PASCO%2C%20quisiera%20consultar%20sobre%20una%20cita."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline-green"
+          >
+            💬 Consultar WhatsApp
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <strong>4.9 / 5.0</strong>
+            <span>⭐ Valoración de Pacientes</span>
+          </div>
+          <div>
+            <strong>+3,000</strong>
+            <span>👥 Sonrisas Diseñadas</span>
+          </div>
+        </div>
       </div>
 
-      <div>
-        <h3 style="margin-bottom: 10px; color: var(--navy);">Enlaces rápidos</h3>
-        <ul class="footer__links">
-          <li><a href="./index.html">Inicio</a></li>
-          <li><a href="./tratamientos.html">Tratamientos</a></li>
-          <li><a href="./especialidades.html">Especialidades</a></li>
-          <li><a href="./nosotros.html">Nosotros</a></li>
-          <li><a href="./contacto.html">Contacto</a></li>
-          <li><a href="./dashboard.html">Dashboard de Pacientes</a></li>
+      <div class="hero-media">
+        <img
+          src="./hero-dentist.webp"
+          alt="Consultorio odontológico moderno en OdontoSmile PASCO"
+          onerror="this.style.display='none'"
+        />
+        <div class="floating-card">
+          <span>🛡️</span>
+          <div>
+            <strong>Reserva Online 100% Segura</strong>
+            <small>Aceptamos Yape, Plin y Visa</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Especialidades -->
+  <section id="especialidades" class="section">
+    <div class="container">
+      <div class="section-header center">
+        <span class="pill-tag">ESPECIALIDADES</span>
+        <h2>Atención Integral Especializada</h2>
+        <p>Contamos con doctores dedicados exclusivamente a cada área de la odontología moderna.</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="card-esp">
+          <h3>Ortodoncia Avanzada</h3>
+          <p>Alineación perfecta mediante brackets estéticos, metálicos e invisibles.</p>
+          <a href="#reservar" data-servicio="Ortodoncia Invisible (Aligners)" class="link-reservar">
+            Agendar Consulta →
+          </a>
+        </article>
+        <article class="card-esp">
+          <h3>Implantes Dentales</h3>
+          <p>Prótesis fijas de titanio que devuelven la función masticatoria y estética natural.</p>
+          <a href="#reservar" data-servicio="Implante Dental de Titanium Premium" class="link-reservar">
+            Agendar Consulta →
+          </a>
+        </article>
+        <article class="card-esp">
+          <h3>Estética &amp; Smile Design</h3>
+          <p>Diseño de sonrisa digital, carillas de porcelana y microdiseño.</p>
+          <a href="#reservar" data-servicio="Carillas Ultra-Finas Cerámicas" class="link-reservar">
+            Agendar Consulta →
+          </a>
+        </article>
+        <article class="card-esp">
+          <h3>Odontopediatría</h3>
+          <p>Atención especializada para niños sin trauma y en ambiente lúdico.</p>
+          <a href="#reservar" data-servicio="Limpieza Profunda Ultrasonic + Profilaxis" class="link-reservar">
+            Agendar Consulta →
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tratamientos y costos -->
+  <section id="tratamientos" class="section section-alt">
+    <div class="container">
+      <div class="section-header center">
+        <span class="pill-tag">TRATAMIENTOS &amp; COSTOS</span>
+        <h2>Tratamientos Destacados</h2>
+        <p>Precios transparentes y facilidades de pago en todas nuestras especialidades.</p>
+      </div>
+
+      <div class="filtros-cat" role="tablist" aria-label="Filtrar tratamientos">
+        <button type="button" class="filtro-btn activo" data-cat="todos">Todos</button>
+        <button type="button" class="filtro-btn" data-cat="ortodoncia">Ortodoncia</button>
+        <button type="button" class="filtro-btn" data-cat="estetica">Estética</button>
+        <button type="button" class="filtro-btn" data-cat="implantes">Implantes</button>
+        <button type="button" class="filtro-btn" data-cat="general">General</button>
+      </div>
+
+      <div id="gridTratamientos" class="grid-3"></div>
+    </div>
+  </section>
+
+  <!-- Garantía y ubicación -->
+  <section id="garantia" class="section">
+    <div class="container garantia-grid">
+      <div class="garantia-box">
+        <div class="stat-badge">
+          <strong>+10 Años de Experiencia</strong>
+          <span>Servicio certificado en Cerro de Pasco</span>
+        </div>
+        <img
+          src="./hero-dentist.webp"
+          alt="Atención clínica certificada en Cerro de Pasco"
+          onerror="this.style.display='none'"
+        />
+      </div>
+
+      <div class="garantia-info">
+        <span class="pill-tag">NUESTRA GARANTÍA</span>
+        <h2>La máxima calidad en salud bucal para tu familia</h2>
+        <p>
+          Combinamos la calidez humana con protocolos estrictos de bioseguridad y la tecnología
+          odontológica más avanzada de la región.
+        </p>
+        <div class="garantia-items">
+          <div>
+            <strong>🖥️ Tecnología Digital 3D</strong>
+            <p>Escaneo intraoral sin incómodas impresiones de pasta.</p>
+          </div>
+          <div>
+            <strong>🛡️ Esterilización Rígida</strong>
+            <p>Autoclaves de última clase para bioseguridad garantizada.</p>
+          </div>
+          <div>
+            <strong>⏱️ Reserva y Cero Colas</strong>
+            <p>Reserva tu cita con hora exacta para evitar esperas.</p>
+          </div>
+          <div>
+            <strong>💳 Pagos Digitales</strong>
+            <p>Paga con Yape, Plin o Tarjetas directamente online.</p>
+          </div>
+        </div>
+        <a href="#reservar" class="btn-primary">Agendar Consulta Ahora &gt;</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="ubicacion" class="section section-alt">
+    <div class="container">
+      <div class="section-header center">
+        <span class="pill-tag">UBICACIÓN</span>
+        <h2>Visítanos en Plaza Carrión</h2>
+      </div>
+      <div class="ubicacion-grid">
+        <div class="mapa-frame">
+          <iframe
+            title="Mapa Cerro de Pasco Plaza Daniel Alcides Carrión"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-76.266%2C-10.692%2C-76.250%2C-10.680&amp;layer=mapnik"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <div class="tarjeta-sede">
+          <h3>📍 Sede Cerro de Pasco</h3>
+          <p><strong>Dirección:</strong> Frente a la Plaza Daniel Alcides Carrión, Cerro de Pasco.</p>
+          <p><strong>Horario de Atención:</strong> Lunes a Sábado: 8:00 am - 8:00 pm</p>
+          <p><strong>Atención Rápida por WhatsApp:</strong> +51 934 033 216</p>
+          <a
+            href="https://wa.me/51934033216?text=Hola%2C%20quisiera%20informaci%C3%B3n%20de%20la%20sede%20en%20Plaza%20Carri%C3%B3n."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-whatsapp-full"
+          >
+            💬 Abrir en WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección oscura: formulario de reserva & pago -->
+  <section id="reservar" class="reserva-section">
+    <div class="container reserva-grid">
+      <div class="reserva-aside">
+        <span class="pill-tag pill-dark">SISTEMA DE RESERVA ONLINE</span>
+        <h2>Agenda tu cita y confirma tu turno al instante</h2>
+        <p>
+          Puedes separar tu cita con un <strong>Abono de Garantía de S/ 30.00</strong> o cancelar
+          el costo completo del tratamiento de forma digital.
+        </p>
+        <ul class="beneficios-lista">
+          <li>
+            <strong>✓ Garantía de Turno</strong>
+            <span>Tu horario queda separado inmediatamente en nuestra agenda.</span>
+          </li>
+          <li>
+            <strong>💳 Múltiples Medios de Pago</strong>
+            <span>Aceptamos Yape, Plin, BCP y Tarjetas Débito/Crédito.</span>
+          </li>
+          <li>
+            <strong>🔔 Recordatorio Automático</strong>
+            <span>Te notificamos vía WhatsApp previo a tu consulta.</span>
+          </li>
         </ul>
       </div>
 
-      <div>
-        <h3 style="margin-bottom: 10px; color: var(--navy);">Contáctanos</h3>
-        <p>📍 Cerro de Pasco, Perú</p>
-        <p style="margin: 6px 0 12px;">📱 934 033 216</p>
-        <a
-          href="https://wa.me/51934033216"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn--outline"
-        >
-          Escríbenos por WhatsApp →
-        </a>
+      <div class="form-card">
+        <h3>Formulario de Reserva &amp; Pago</h3>
+        <p class="form-sub">Ingresa tus datos para programar tu atención médica.</p>
+
+        <form id="formReserva" novalidate>
+          <p class="form-bloque-titulo">● DATOS DEL PACIENTE Y CITA</p>
+
+          <div class="fila-2">
+            <div class="campo">
+              <label for="nombreCompleto">Nombre Completo *</label>
+              <input type="text" id="nombreCompleto" placeholder="Ej: María López" required />
+            </div>
+            <div class="campo">
+              <label for="dni">DNI / CE *</label>
+              <input type="text" id="dni" placeholder="Ej: 71234567" required />
+            </div>
+          </div>
+
+          <div class="fila-2">
+            <div class="campo">
+              <label for="telefono">Teléfono WhatsApp *</label>
+              <input type="tel" id="telefono" placeholder="Ej: 934033216" required />
+            </div>
+            <div class="campo">
+              <label for="servicioSelect">Tratamiento / Servicio *</label>
+              <select id="servicioSelect" required>
+                <option value="">Selecciona un servicio</option>
+                <option value="Ortodoncia Invisible (Aligners)" data-precio="2500">
+                  Ortodoncia Invisible (Aligners) - S/ 2,500
+                </option>
+                <option value="Limpieza Profunda Ultrasonic + Profilaxis" data-precio="150">
+                  Limpieza Profunda Ultrasonic + Profilaxis - S/ 150
+                </option>
+                <option value="Blanqueamiento LED de Última Gen" data-precio="450">
+                  Blanqueamiento LED de Última Gen - S/ 450
+                </option>
+                <option value="Implante Dental de Titanium Premium" data-precio="1800">
+                  Implante Dental de Titanium Premium - S/ 1,800
+                </option>
+                <option value="Carillas Ultra-Finas Cerámicas" data-precio="900">
+                  Carillas Ultra-Finas Cerámicas - S/ 900
+                </option>
+                <option value="Curaciones de Resina Fotocurable" data-precio="120">
+                  Curaciones de Resina Fotocurable - S/ 120
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fila-2">
+            <div class="campo">
+              <label for="fechaCita">Fecha Deseada *</label>
+              <input type="date" id="fechaCita" required />
+            </div>
+            <div class="campo">
+              <label for="horaCita">Hora Preferida *</label>
+              <select id="horaCita" required>
+                <option value="">--:--</option>
+                <option value="08:30">08:30 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="11:30">11:30 AM</option>
+                <option value="15:00">03:00 PM</option>
+                <option value="16:30">04:30 PM</option>
+                <option value="18:00">06:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="form-bloque-titulo">● PASARELA DE PAGO</p>
+
+          <div class="modalidad-grid">
+            <label class="modalidad-card activo">
+              <input type="radio" name="modalidadPago" value="abono" checked />
+              <span>Abono de Reserva</span>
+              <strong>S/ 30.00</strong>
+              <small>(Garantiza tu turno)</small>
+            </label>
+            <label class="modalidad-card">
+              <input type="radio" name="modalidadPago" value="total" />
+              <span>Pago Total Tratamiento</span>
+              <strong id="montoTotalLabel">S/ 0.00</strong>
+              <small>(Pago 100% anticipado)</small>
+            </label>
+          </div>
+
+          <div class="campo">
+            <label>Selecciona Método de Pago *</label>
+            <div class="metodos-grid" id="metodosPago">
+              <button type="button" class="metodo-btn activo" data-metodo="Yape / Plin">
+                📱 Yape / Plin
+              </button>
+              <button type="button" class="metodo-btn" data-metodo="BCP Transferencia">
+                🏛️ BCP Transferencia
+              </button>
+              <button type="button" class="metodo-btn" data-metodo="Tarjeta D/C">
+                💳 Tarjeta D/C
+              </button>
+            </div>
+          </div>
+
+          <div class="yape-box" id="boxPagoDetalle">
+            <p>
+              Escanea el QR Yape / Plin o yapea al número:
+              <strong class="numero-yape">📞 934 033 216</strong>
+            </p>
+            <div class="qr-simulado">QR ODONTOSMILE<br />934 033 216</div>
+          </div>
+
+          <div class="campo">
+            <label for="codigoOperacion">Código / Nro. de Operación (opcional)</label>
+            <input type="text" id="codigoOperacion" placeholder="Ej: OP-88412" />
+          </div>
+
+          <button type="submit" class="btn-primary btn-block">
+            Confirmar Reserva (Monto a pagar: <span id="resumenMonto">S/ 30.00</span>)
+          </button>
+          <p id="estadoForm" class="estado-form" aria-live="polite"></p>
+        </form>
       </div>
     </div>
-    <div class="container" style="color: var(--muted); font-size: 0.85rem;">
-      © 2026 OdontoSmile PASCO. Todos los derechos reservados.
-    </div>
-  </footer>
+  </section>
 
-  <script type="module">
-    import { renderServiciosGrid } from './js/app.js';
-    renderServiciosGrid('servicios-grid');
-  </script>
+  <!-- Portal de citas: vista cliente y vista admin -->
+  <section id="portal-citas" class="section portal-section">
+    <div class="container">
+      <div class="portal-top">
+        <div>
+          <span class="pill-tag">DASHBOARD DE CITAS</span>
+          <h2>Consulta tus citas o ingresa como Administrador</h2>
+          <p>
+            Los clientes pueden consultar y filtrar sus reservas por DNI, teléfono o nombre; el
+            administrador puede ver todas las citas, confirmar pagos o cancelar turnos.
+          </p>
+        </div>
+
+        <div class="modo-switch">
+          <button type="button" id="btnModoCliente" class="modo-btn activo">👤 Vista Cliente</button>
+          <button type="button" id="btnModoAdmin" class="modo-btn">🔐 Acceso Admin</button>
+        </div>
+      </div>
+
+      <!-- Barra de acceso Admin (oculta hasta pulsar Acceso Admin) -->
+      <div id="panelLoginAdmin" class="login-admin-box oculto">
+        <div class="login-admin-campos">
+          <div class="campo">
+            <label for="claveAdmin">Clave de Administradora</label>
+            <input type="password" id="claveAdmin" placeholder="Ingresa la clave (por defecto: odontosmile2026)" />
+          </div>
+          <button type="button" id="btnIngresarAdmin" class="btn-primary">Entrar como Admin</button>
+          <button type="button" id="btnSalirAdmin" class="btn-secundario oculto">Cerrar sesión Admin</button>
+        </div>
+        <p id="mensajeAdmin" class="estado-form"></p>
+      </div>
+
+      <!-- Métricas -->
+      <div class="kpis-grid">
+        <div class="kpi-card">
+          <span id="kpiTotal">0</span>
+          <small id="kpiTotalLabel">Mis Citas / Total</small>
+        </div>
+        <div class="kpi-card">
+          <span id="kpiConfirmadas">0</span>
+          <small>Confirmadas</small>
+        </div>
+        <div class="kpi-card">
+          <span id="kpiIngresos">S/ 0.00</span>
+          <small id="kpiIngresosLabel">Monto Registrado</small>
+        </div>
+      </div>
+
+      <!-- Buscador -->
+      <div class="buscador-fila">
+        <input
+          type="search"
+          id="buscarCita"
+          placeholder="Buscar por código (ODO-...), nombre, DNI o teléfono..."
+        />
+      </div>
+
+      <!-- Tabla de reservas -->
+      <div class="tabla-wrap">
+        <table class="tabla-citas">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Paciente</th>
+              <th>Servicio</th>
+              <th>Fecha y Hora</th>
+              <th>Pago</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoCitas"></tbody>
+        </table>
+      </div>
+      <p id="vacioCitas" class="vacio-citas oculto">No hay citas registradas que coincidan con tu búsqueda.</p>
+    </div>
+  </section>
+
+  <!-- Botón flotante WhatsApp -->
+  <a
+    href="https://wa.me/51934033216?text=Hola%20OdontoSmile%20PASCO%2C%20quisiera%20agendar%20una%20cita."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="wa-flotante"
+    aria-label="Chatear por WhatsApp"
+  >
+    💬
+  </a>
+
+  <script src="./app.js"></script>
 </body>
 </html>
