@@ -1,184 +1,429 @@
-import { crearCitaPaciente, listarPacientesCitas } from './supabase.js';
+const STORAGE_KEY = "odontosmile_pasco_citas_v1";
+const ADMIN_PIN = "odontosmile2026"; // Cambia esta clave antes de publicar
 
-export const SERVICIOS_ODONTOLOGICOS = [
+const TRATAMIENTOS = [
   {
-    titulo: 'Odontología general',
-    descripcion: 'Evaluación, prevención y cuidado de tu salud bucal para mantener una sonrisa saludable.',
-    imagen: './hero-dentist.webp',
-    enlace: './tratamientos.html#odontologia-general'
+    id: "ort-1",
+    nombre: "Ortodoncia Invisible (Aligners)",
+    categoria: "ortodoncia",
+    etiqueta: "Popular",
+    descripcion: "Alineadores transparentes de última generación sin alambres visibles. Incluye escaneo 3D.",
+    precio: 2500
   },
   {
-    titulo: 'Estética dental',
-    descripcion: 'Alternativas para mejorar la apariencia de tu sonrisa y recuperar tu confianza.',
-    imagen: './assets/estetica-dental.webp',
-    enlace: './tratamientos.html#estetica-dental'
+    id: "gen-1",
+    nombre: "Limpieza Profunda Ultrasonic + Profilaxis",
+    categoria: "general",
+    etiqueta: "Básico",
+    descripcion: "Eliminación completa de placa bacteriana, sarro y pulido dental con ultrasonido.",
+    precio: 150
   },
   {
-    titulo: 'Ortodoncia',
-    descripcion: 'Opciones de tratamiento para corregir la posición de los dientes y mejorar tu mordida.',
-    imagen: './assets/ortodoncia.webp',
-    enlace: './especialidades.html#ortodoncia'
+    id: "est-1",
+    nombre: "Blanqueamiento LED de Última Gen",
+    categoria: "estetica",
+    etiqueta: "Oferta",
+    descripcion: "Aclara hasta 4 tonos en 1 sola sesión con gel desensibilizante y lámpara LED.",
+    precio: 450
   },
   {
-    titulo: 'Odontopediatría',
-    descripcion: 'Cuidado dental para los más pequeños, con atención amable y prevención desde la infancia.',
-    imagen: './assets/odontopediatria.webp',
-    enlace: './especialidades.html#odontopediatria'
+    id: "imp-1",
+    nombre: "Implante Dental de Titanium Premium",
+    categoria: "implantes",
+    etiqueta: "Premium",
+    descripcion: "Restauración de pieza completa con integración ósea de alta duración.",
+    precio: 1800
   },
   {
-    titulo: 'Limpieza dental',
-    descripcion: 'Procedimientos preventivos para mantener una boca limpia y contribuir a tu salud bucal.',
-    imagen: './assets/limpieza-dental.webp',
-    enlace: './tratamientos.html#limpieza-dental'
+    id: "est-2",
+    nombre: "Carillas Ultra-Finas Cerámicas",
+    categoria: "estetica",
+    etiqueta: "Nuevo",
+    descripcion: "Láminas estéticas ultra resistentes para transformar forma y color de tu sonrisa.",
+    precio: 900
   },
   {
-    titulo: 'Rehabilitación oral',
-    descripcion: 'Soluciones odontológicas orientadas a recuperar la función y estética de tu sonrisa.',
-    imagen: './assets/rehabilitacion-oral.webp',
-    enlace: './tratamientos.html#rehabilitacion-oral'
+    id: "gen-2",
+    nombre: "Curaciones de Resina Fotocurable",
+    categoria: "general",
+    etiqueta: "Frecuente",
+    descripcion: "Restauración estética invisible para dientes con caries mediante resina híbrida.",
+    precio: 120
   }
 ];
 
-export function renderServiciosGrid(containerId) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
+let categoriaActiva = "todos";
+let metodoPagoActivo = "Yape / Plin";
+let modoVista = "cliente"; // "cliente" | "admin"
+let adminAutenticado = false;
 
-  container.innerHTML = SERVICIOS_ODONTOLOGICOS.map(
-    (srv) => `
-      <article class="card">
-        <img
-          src="${srv.imagen}"
-          alt="${srv.titulo}"
-          class="card__img"
-          onerror="this.src='./hero-dentist.webp'"
-        />
-        <div class="card__body">
-          <h3>${srv.titulo}</h3>
-          <p>${srv.descripcion}</p>
-          <a class="card__link" href="${srv.enlace}">Conocer más →</a>
+const gridTratamientos = document.getElementById("gridTratamientos");
+const servicioSelect = document.getElementById("servicioSelect");
+const montoTotalLabel = document.getElementById("montoTotalLabel");
+const resumenMonto = document.getElementById("resumenMonto");
+const formReserva = document.getElementById("formReserva");
+const estadoForm = document.getElementById("estadoForm");
+
+const btnModoCliente = document.getElementById("btnModoCliente");
+const btnModoAdmin = document.getElementById("btnModoAdmin");
+const panelLoginAdmin = document.getElementById("panelLoginAdmin");
+const claveAdminInput = document.getElementById("claveAdmin");
+const btnIngresarAdmin = document.getElementById("btnIngresarAdmin");
+const btnSalirAdmin = document.getElementById("btnSalirAdmin");
+const mensajeAdmin = document.getElementById("mensajeAdmin");
+
+const buscarCitaInput = document.getElementById("buscarCita");
+const cuerpoCitas = document.getElementById("cuerpoCitas");
+const vacioCitas = document.getElementById("vacioCitas");
+
+function escapar(valor) {
+  const div = document.createElement("div");
+  div.textContent = valor ?? "";
+  return div.innerHTML;
+}
+
+function formatoSoles(monto) {
+  return `S/ ${Number(monto || 0).toFixed(2)}`;
+}
+
+function obtenerCitas() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function guardarCitas(lista) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+}
+
+function obtenerPrecioServicioSeleccionado() {
+  const opt = servicioSelect.options[servicioSelect.selectedIndex];
+  return opt ? Number(opt.dataset.precio || 0) : 0;
+}
+
+function obtenerModalidadSeleccionada() {
+  const checked = document.querySelector('input[name="modalidadPago"]:checked');
+  return checked ? checked.value : "abono";
+}
+
+function calcularMontoAPagar() {
+  const modalidad = obtenerModalidadSeleccionada();
+  const precioTratamiento = obtenerPrecioServicioSeleccionado();
+  montoTotalLabel.textContent = formatoSoles(precioTratamiento);
+  return modalidad === "total" ? precioTratamiento : 30;
+}
+
+function actualizarMontosUI() {
+  const monto = calcularMontoAPagar();
+  resumenMonto.textContent = formatoSoles(monto);
+}
+
+function renderizarTratamientos() {
+  const filtrados =
+    categoriaActiva === "todos"
+      ? TRATAMIENTOS
+      : TRATAMIENTOS.filter((t) => t.categoria === categoriaActiva);
+
+  gridTratamientos.innerHTML = filtrados
+    .map(
+      (t) => `
+      <article class="card-trat">
+        <div>
+          <span class="tag-badge">${escapar(t.etiqueta)}</span>
+          <h3>${escapar(t.nombre)}</h3>
+          <p>${escapar(t.descripcion)}</p>
+        </div>
+        <div class="card-trat-pie">
+          <div class="precio-trat">
+            <small>Precio Consulta/Tratamiento</small>
+            <strong>S/ ${Number(t.precio).toLocaleString("es-PE")}</strong>
+          </div>
+          <button
+            type="button"
+            class="btn-primary btn-sm btn-elegir-trat"
+            data-servicio="${escapar(t.nombre)}"
+          >
+            Reservar
+          </button>
         </div>
       </article>
     `
-  ).join('');
+    )
+    .join("");
 }
 
-export function initDashboardPage() {
-  const form = document.getElementById('cita-form');
-  const tbody = document.getElementById('pacientes-tbody');
-  const searchInput = document.getElementById('buscar-paciente');
-  const statusEl = document.getElementById('form-status');
-  const totalPacientesEl = document.getElementById('stat-total');
-  const citasHoyEl = document.getElementById('stat-hoy');
-  const pendientesEl = document.getElementById('stat-pendientes');
+function setModo(nuevoModo) {
+  if (nuevoModo === "admin" && !adminAutenticado) {
+    panelLoginAdmin.classList.remove("oculto");
+    claveAdminInput.focus();
+    return;
+  }
 
-  if (!form || !tbody) return;
+  modoVista = nuevoModo;
+  btnModoCliente.classList.toggle("activo", modoVista === "cliente");
+  btnModoAdmin.classList.toggle("activo", modoVista === "admin");
 
-  let cachePacientes = [];
+  if (modoVista === "cliente") {
+    buscarCitaInput.placeholder =
+      "Ingresa tu DNI, teléfono o código (ej. ODO-1234) para ver tus reservas...";
+  } else {
+    buscarCitaInput.placeholder =
+      "Admin: filtra todas las citas por paciente, DNI, código o estado...";
+  }
 
-  function renderTabla(lista) {
-    if (!lista.length) {
-      tbody.innerHTML = `
+  renderizarCitas();
+}
+
+function renderizarCitas() {
+  const todas = obtenerCitas();
+  const termino = buscarCitaInput.value.trim().toLowerCase();
+
+  let visibles = todas;
+
+  if (modoVista === "cliente") {
+    // En vista cliente solo muestra coincidencias exactas o parciales si busca, o las del último paciente si aún no escribió
+    if (termino) {
+      visibles = todas.filter(
+        (c) =>
+          c.codigo.toLowerCase().includes(termino) ||
+          c.dni.toLowerCase().includes(termino) ||
+          c.telefono.toLowerCase().includes(termino) ||
+          c.paciente.toLowerCase().includes(termino)
+      );
+    } else {
+      const ultimoDni = localStorage.getItem("odontosmile_ultimo_dni") || "";
+      visibles = ultimoDni ? todas.filter((c) => c.dni === ultimoDni) : [];
+    }
+  } else if (termino) {
+    visibles = todas.filter(
+      (c) =>
+        c.codigo.toLowerCase().includes(termino) ||
+        c.paciente.toLowerCase().includes(termino) ||
+        c.dni.toLowerCase().includes(termino) ||
+        c.telefono.toLowerCase().includes(termino) ||
+        c.servicio.toLowerCase().includes(termino) ||
+        c.estado.toLowerCase().includes(termino)
+    );
+  }
+
+  const totalConfirmadas = visibles.filter((c) => c.estado === "Confirmada").length;
+  const sumaMonto = visibles
+    .filter((c) => c.estado !== "Cancelada")
+    .reduce((acc, c) => acc + Number(c.montoPagado || 0), 0);
+
+  document.getElementById("kpiTotal").textContent = String(visibles.length);
+  document.getElementById("kpiTotalLabel").textContent =
+    modoVista === "admin" ? "Citas Registradas (Admin)" : "Mis Citas Encontradas";
+  document.getElementById("kpiConfirmadas").textContent = String(totalConfirmadas);
+  document.getElementById("kpiIngresos").textContent = formatoSoles(sumaMonto);
+  document.getElementById("kpiIngresosLabel").textContent =
+    modoVista === "admin" ? "Ingresos Registrados" : "Monto de Mis Citas";
+
+  if (visibles.length === 0) {
+    cuerpoCitas.innerHTML = "";
+    vacioCitas.classList.remove("oculto");
+    return;
+  }
+
+  vacioCitas.classList.add("oculto");
+
+  cuerpoCitas.innerHTML = visibles
+    .map((c) => {
+      const claseSt =
+        c.estado === "Confirmada"
+          ? "st-confirmada"
+          : c.estado === "Cancelada"
+          ? "st-cancelada"
+          : "st-pendiente";
+
+      let accionesHtml = "";
+      if (modoVista === "admin" && adminAutenticado) {
+        accionesHtml = `
+          <button type="button" class="btn-accion" data-accion="confirmar" data-cod="${escapar(c.codigo)}">Confirmar</button>
+          <button type="button" class="btn-accion" data-accion="cancelar" data-cod="${escapar(c.codigo)}">Cancelar</button>
+          <button type="button" class="btn-accion" data-accion="borrar" data-cod="${escapar(c.codigo)}">Eliminar</button>
+        `;
+      } else {
+        accionesHtml =
+          c.estado !== "Cancelada"
+            ? `<button type="button" class="btn-accion" data-accion="cancelar" data-cod="${escapar(c.codigo)}">Cancelar turno</button>`
+            : "—";
+      }
+
+      return `
         <tr>
-          <td colspan="6" style="text-align:center; color: var(--muted);">
-            Aún no hay pacientes registrados. Agenda una cita desde el formulario.
+          <td><strong>${escapar(c.codigo)}</strong></td>
+          <td>
+            <div><strong>${escapar(c.paciente)}</strong></div>
+            <small>DNI: ${escapar(c.dni)} · Tel: ${escapar(c.telefono)}</small>
           </td>
+          <td>${escapar(c.servicio)}</td>
+          <td>${escapar(c.fecha)} · ${escapar(c.hora)}</td>
+          <td>
+            <div><strong>${formatoSoles(c.montoPagado)}</strong></div>
+            <small>${escapar(c.metodoPago)} ${c.operacion ? `(${escapar(c.operacion)})` : ""}</small>
+          </td>
+          <td><span class="badge-estado ${claseSt}">${escapar(c.estado)}</span></td>
+          <td>${accionesHtml}</td>
         </tr>
       `;
-      return;
-    }
+    })
+    .join("");
+}
 
-    tbody.innerHTML = lista
-      .map(
-        (item) => `
-          <tr>
-            <td><strong>${escapeHtml(item.paciente_nombre)}</strong></td>
-            <td>${escapeHtml(item.telefono)}</td>
-            <td>${escapeHtml(item.servicio)}</td>
-            <td>${escapeHtml(item.fecha_cita)}</td>
-            <td>${escapeHtml(item.hora_cita)}</td>
-            <td><span class="status-pill">${escapeHtml(item.estado || 'Pendiente')}</span></td>
-          </tr>
-        `
-      )
-      .join('');
-  }
-
-  function actualizarMetricas(lista) {
-    const hoyISO = new Date().toISOString().split('T')[0];
-    if (totalPacientesEl) totalPacientesEl.textContent = String(lista.length);
-    if (citasHoyEl) {
-      citasHoyEl.textContent = String(lista.filter((c) => c.fecha_cita === hoyISO).length);
-    }
-    if (pendientesEl) {
-      pendientesEl.textContent = String(
-        lista.filter((c) => (c.estado || 'Pendiente') === 'Pendiente').length
-      );
-    }
-  }
-
-  async function cargarPacientes() {
-    try {
-      const { records } = await listarPacientesCitas();
-      cachePacientes = records;
-      actualizarMetricas(cachePacientes);
-      renderTabla(cachePacientes);
-    } catch (err) {
-      statusEl.textContent = `Error al cargar pacientes: ${err.message}`;
-      statusEl.style.color = '#b91c1c';
-    }
-  }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    statusEl.textContent = 'Guardando cita y registrando paciente...';
-    statusEl.style.color = 'var(--muted)';
-
-    const datos = {
-      paciente_nombre: form.paciente_nombre.value,
-      telefono: form.telefono.value,
-      correo: form.correo.value,
-      servicio: form.servicio.value,
-      fecha_cita: form.fecha_cita.value,
-      hora_cita: form.hora_cita.value,
-      notas: form.notas.value
-    };
-
-    try {
-      const { source } = await crearCitaPaciente(datos);
-      form.reset();
-      statusEl.textContent =
-        source === 'supabase'
-          ? 'Cita agendada y paciente registrado en Supabase.'
-          : 'Cita agendada y paciente registrado en el dashboard (modo local).';
-      statusEl.style.color = '#15803d';
-      await cargarPacientes();
-    } catch (err) {
-      statusEl.textContent = `No se pudo agendar la cita: ${err.message}`;
-      statusEl.style.color = '#b91c1c';
-    }
+// Eventos filtros y selección de servicio
+document.querySelectorAll(".filtro-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filtro-btn").forEach((b) => b.classList.remove("activo"));
+    btn.classList.add("activo");
+    categoriaActiva = btn.dataset.cat;
+    renderizarTratamientos();
   });
+});
 
-  if (searchInput) {
-    searchInput.addEventListener('input', () => {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtrados = cachePacientes.filter(
-        (p) =>
-          p.paciente_nombre.toLowerCase().includes(q) ||
-          p.servicio.toLowerCase().includes(q) ||
-          p.telefono.toLowerCase().includes(q)
-      );
-      renderTabla(filtrados);
-    });
+function llevarAFormularioConServicio(nombreServicio) {
+  for (const option of servicioSelect.options) {
+    if (option.value === nombreServicio) {
+      servicioSelect.value = nombreServicio;
+      break;
+    }
+  }
+  actualizarMontosUI();
+  document.getElementById("reservar").scrollIntoView({ behavior: "smooth" });
+}
+
+gridTratamientos.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn-elegir-trat");
+  if (!btn) return;
+  llevarAFormularioConServicio(btn.dataset.servicio);
+});
+
+document.querySelectorAll(".link-reservar").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    const serv = link.dataset.servicio;
+    if (!serv) return;
+    e.preventDefault();
+    llevarAFormularioConServicio(serv);
+  });
+});
+
+servicioSelect.addEventListener("change", actualizarMontosUI);
+
+document.querySelectorAll('input[name="modalidadPago"]').forEach((radio) => {
+  radio.addEventListener("change", () => {
+    document.querySelectorAll(".modalidad-card").forEach((card) => card.classList.remove("activo"));
+    radio.closest(".modalidad-card").classList.add("activo");
+    actualizarMontosUI();
+  });
+});
+
+document.querySelectorAll(".metodo-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".metodo-btn").forEach((b) => b.classList.remove("activo"));
+    btn.classList.add("activo");
+    metodoPagoActivo = btn.dataset.metodo;
+  });
+});
+
+formReserva.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const paciente = document.getElementById("nombreCompleto").value.trim();
+  const dni = document.getElementById("dni").value.trim();
+  const telefono = document.getElementById("telefono").value.trim();
+  const servicio = servicioSelect.value;
+  const fecha = document.getElementById("fechaCita").value;
+  const hora = document.getElementById("horaCita").value;
+  const operacion = document.getElementById("codigoOperacion").value.trim();
+  const montoPagado = calcularMontoAPagar();
+
+  if (!paciente || !dni || !telefono || !servicio || !fecha || !hora) {
+    estadoForm.style.color = "#dc2626";
+    estadoForm.textContent = "Completa todos los campos obligatorios (*).";
+    return;
   }
 
-  cargarPacientes();
-}
+  const codigo = `ODO-${Math.floor(1000 + Math.random() * 9000)}`;
+  const nuevaCita = {
+    codigo,
+    paciente,
+    dni,
+    telefono,
+    servicio,
+    fecha,
+    hora,
+    modalidad: obtenerModalidadSeleccionada(),
+    metodoPago: metodoPagoActivo,
+    operacion,
+    montoPagado,
+    estado: operacion ? "Confirmada" : "Pendiente",
+    creadoEn: new Date().toISOString()
+  };
 
-function escapeHtml(str = '') {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
+  const citas = obtenerCitas();
+  citas.unshift(nuevaCita);
+  guardarCitas(citas);
+  localStorage.setItem("odontosmile_ultimo_dni", dni);
+
+  estadoForm.style.color = "#16a34a";
+  estadoForm.textContent = `Cita ${codigo} registrada para ${paciente} (${formatoSoles(montoPagado)}).`;
+  formReserva.reset();
+  actualizarMontosUI();
+  renderizarCitas();
+});
+
+// Vista cliente vs admin
+btnModoCliente.addEventListener("click", () => setModo("cliente"));
+btnModoAdmin.addEventListener("click", () => setModo("admin"));
+
+btnIngresarAdmin.addEventListener("click", () => {
+  const clave = claveAdminInput.value.trim();
+  if (clave === ADMIN_PIN) {
+    adminAutenticado = true;
+    panelLoginAdmin.classList.add("oculto");
+    btnSalirAdmin.classList.remove("oculto");
+    mensajeAdmin.textContent = "";
+    claveAdminInput.value = "";
+    setModo("admin");
+  } else {
+    mensajeAdmin.style.color = "#dc2626";
+    mensajeAdmin.textContent = "Clave incorrecta.";
+  }
+});
+
+btnSalirAdmin.addEventListener("click", () => {
+  adminAutenticado = false;
+  btnSalirAdmin.classList.add("oculto");
+  panelLoginAdmin.classList.add("oculto");
+  setModo("cliente");
+});
+
+cuerpoCitas.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn-accion");
+  if (!btn) return;
+
+  const accion = btn.dataset.accion;
+  const cod = btn.dataset.cod;
+  let citas = obtenerCitas();
+
+  if (accion === "confirmar" && adminAutenticado) {
+    citas = citas.map((c) => (c.codigo === cod ? { ...c, estado: "Confirmada" } : c));
+  } else if (accion === "cancelar") {
+    citas = citas.map((c) => (c.codigo === cod ? { ...c, estado: "Cancelada" } : c));
+  } else if (accion === "borrar" && adminAutenticado) {
+    citas = citas.filter((c) => c.codigo !== cod);
+  }
+
+  guardarCitas(citas);
+  renderizarCitas();
+});
+
+buscarCitaInput.addEventListener("input", renderizarCitas);
+
+// Inicio
+renderizarTratamientos();
+actualizarMontosUI();
+renderizarCitas();
